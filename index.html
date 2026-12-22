@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -112,7 +111,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <body>
 <header class="header">
   <div class="logo-container">
-    <img src="SF.png" alt="SchoolFund logo" class="logo" onerror="this.style.display='none'">
+    <img src="./SF.png" alt="SchoolFund logo" class="logo" onerror="this.style.display='none'">
     <h1 class="logo-text">School<span>Fund</span></h1>
   </div>
   <div class="header-right">
@@ -132,9 +131,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <button class="tab-button active" onclick="showTab('your',this)">Your posts</button>
       <button class="tab-button" onclick="showTab('all',this)">All posts</button>
     </div>
-    <div class="posts-box" id="posts-box">
-      <p class="empty-state">No posts yet. Be the first to share an issue!</p>
-    </div>
+    <div class="posts-box" id="posts-box"><p class="empty-state">Loading posts...</p></div>
     <p class="status-message" id="board-status" role="status"></p>
   </section>
 </main>
@@ -143,35 +140,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div class="form-container">
     <button class="back-button" onclick="showScreen('home-page')">← Back to the board</button>
     <h2 class="form-title">Put it on the board</h2>
-    <p class="form-description">Share a problem at your school so the community can see it and work toward a solution.</p>
+    <p class="form-description">Describe what isn't good at your school. Someone reading it may be able to fix it, bring it or pay for it — and they can write that back to you here.</p>
     <form id="post-form" onsubmit="submitPost(event)">
       <div class="form-group">
         <label for="school">School</label>
-        <input id="school" maxlength="120" placeholder="Northfield High School" required>
+        <input type="text" id="school" maxlength="120" placeholder="Northfield High School" required>
       </div>
       <div class="form-group">
-        <label for="problem">Problem</label>
-        <input id="problem" maxlength="180" placeholder="No locks on the third-floor bathrooms" required>
+        <label for="problem">What is the problem?</label>
+        <input type="text" id="problem" maxlength="180" placeholder="No locks on the third-floor bathrooms" required>
       </div>
       <div class="form-group">
-        <label for="details">Details</label>
-        <textarea id="details" maxlength="3000" placeholder="Describe the issue and how it affects students..." required></textarea>
+        <label for="details">Tell it fully</label>
+        <textarea id="details" maxlength="3000" placeholder="What is wrong, who it affects, and since when. Be specific — it helps people know how they can help." required></textarea>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="category">Category</label>
+          <label for="category">Kind of issue</label>
           <select id="category" required>
-            <option value="Facilities">Facilities</option>
-            <option value="Equipment">Equipment</option>
-            <option value="Technology">Technology</option>
-            <option value="Education">Education</option>
-            <option value="Accessibility">Accessibility</option>
-            <option value="Other">Other</option>
+            <option value="Facilities">Facilities</option><option value="Equipment">Equipment</option>
+            <option value="Technology">Technology</option><option value="Education">Education</option>
+            <option value="Accessibility">Accessibility</option><option value="Other">Other</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="author">Author (optional)</label>
-          <input id="author" maxlength="80" placeholder="Anonymous">
+          <label for="author">Your name <span style="color:#77878C;font-weight:400">(optional)</span></label>
+          <input type="text" id="author" maxlength="80" placeholder="Leave empty to stay unnamed">
         </div>
       </div>
       <div class="form-actions">
@@ -184,110 +178,137 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </main>
 
 <main id="account-page" class="screen page">
-  <h2 class="page-title">Account settings</h2>
-  <p class="page-subtitle">Manage your SchoolFund profile.</p>
+  <h2 class="page-title">Account Settings</h2>
+  <p class="page-subtitle">Manage your account, preferences and security.</p>
   <div class="account-grid">
-    <section class="account-card">
-      <h3 class="card-title">Account type</h3>
-      <div class="dropdown">
-        <button class="dropdown-heading" onclick="toggleDropdown()" id="account-type-text">Choose account type <span class="arrow">⌄</span></button>
-        <div class="dropdown-options" id="account-options">
-          <button onclick="selectAccount('Donator')">Donator</button>
-          <button onclick="selectAccount('Reporter')">Reporter — create or sign in with email</button>
-          <button onclick="selectAccount('Publisher')">Publisher — create or sign in with email</button>
+    <div>
+      <section class="account-card">
+        <h3 class="card-title">Account Type</h3>
+        <div class="dropdown">
+          <button class="dropdown-heading" onclick="toggleDropdown('account-options')"><span id="account-type-text">Choose account type</span><span class="arrow">⌄</span></button>
+          <div class="dropdown-options" id="account-options">
+            <button onclick="selectAccount('Donator')">Donator</button>
+            <button onclick="selectAccount('Reporter')">Reporter</button>
+            <button onclick="selectAccount('Publisher')">Publisher <span class="small-note">(Only teachers/headmasters)</span></button>
+          </div>
         </div>
-      </div>
-      <p class="small-note">Reporter and Publisher accounts use Supabase email/password authentication.</p>
-      <button class="logout-button" onclick="logout()">Log out</button>
-    </section>
+      </section>
+      <section class="account-card security-card">
+        <h3 class="card-title">Security 🔒</h3>
+        <div class="dropdown">
+          <button class="dropdown-heading" onclick="toggleDropdown('security-options')"><span>Security settings</span><span class="arrow">⌄</span></button>
+          <div class="dropdown-options" id="security-options">
+            <button type="button" onclick="alert('Password changes are not available until SchoolFund has user sign-in enabled.')">Change my password</button>
+            <button type="button" onclick="alert('Connected-device management is not available until SchoolFund has user sign-in enabled.')">Connected devices</button>
+          </div>
+        </div>
+      </section>
+    </div>
     <section class="account-card profile-card">
       <div class="profile-picture"><div class="profile-symbol"></div></div>
       <h3 class="profile-name" id="profile-name">someone</h3>
-      <p class="profile-role" id="profile-role">SchoolFund member</p>
+      <p class="profile-role">SchoolFund member</p>
       <div class="profile-info">
         <p class="info-label">Username</p>
-        <input class="info-value editable-info" id="profile-username" value="someone" disabled>
+        <input class="info-value editable-info" id="edit-username" type="text" value="someone" disabled maxlength="30">
         <p class="info-label">Email</p>
-        <input class="info-value editable-info" id="profile-email" value="" disabled>
+        <input class="info-value editable-info" id="edit-email" type="email" value="" disabled>
+        <button type="button" class="submit-button" id="edit-button" onclick="toggleEdit()">Edit profile</button>
+        <button class="logout-button" onclick="logout()">Log Out</button>
       </div>
-      <button class="new-post" id="edit-button" onclick="toggleEdit()">Edit profile</button>
-      <button class="submit-button" id="save-button" onclick="saveChanges()" style="display:none;width:100%;margin-top:12px">Save changes</button>
     </section>
   </div>
-  <section class="account-card security-card">
-    <h3 class="card-title">Security</h3>
-    <p class="small-note">Your account uses Supabase email/password authentication. Use Supabase's password reset flow if you forget your password.</p>
-  </section>
 </main>
 
 <script>
+/*
+  SchoolFund connects to the Supabase project that contains public.issues.
+  The publishable key is intended for browser use. Database access is controlled
+  by Supabase Row Level Security policies.
+*/
 const SUPABASE_URL = "https://sgctbcqtusnpoxauezdf.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3dOOZ3vf9pTmzRxzPxnL9Q_xizOpF6L";
 
 let supabaseClient = null;
 let posts = [];
 let currentTab = "your";
-let realtimeChannel = null;
 let editingProfile = false;
+let realtimeChannel = null;
 
 let userProfile = {
-  username: localStorage.getItem("schoolfund-username") || "someone",
-  email: localStorage.getItem("schoolfund-email") || ""
+  username: localStorage.getItem("schoolfund-username") ||
+            localStorage.getItem("schoolfund_username") || "someone",
+  email: localStorage.getItem("schoolfund-email") ||
+         localStorage.getItem("schoolfund_email") || ""
 };
 
-function setMessage(id, text, isError = false) {
+function setMessage(id, message, isError=false) {
   const element = document.getElementById(id);
-  element.textContent = text;
+  if (!element) return;
+  element.textContent = message;
   element.classList.toggle("error", isError);
 }
 
 function updateProfileDisplay() {
-  document.getElementById("header-username").textContent = userProfile.username;
+  document.getElementById("edit-username").value = userProfile.username;
+  document.getElementById("edit-email").value = userProfile.email;
   document.getElementById("profile-name").textContent = userProfile.username;
-  document.getElementById("profile-username").value = userProfile.username;
-  document.getElementById("profile-email").value = userProfile.email;
-  document.getElementById("profile-role").textContent =
-    localStorage.getItem("schoolfund-account-type") || "SchoolFund member";
+  document.getElementById("header-username").textContent = userProfile.username;
 }
 
 function saveProfile() {
   localStorage.setItem("schoolfund-username", userProfile.username);
   localStorage.setItem("schoolfund-email", userProfile.email);
+  localStorage.setItem("schoolfund_username", userProfile.username);
+  localStorage.setItem("schoolfund_email", userProfile.email);
   updateProfileDisplay();
-  renderPosts();
 }
 
 function saveChanges() {
-  const username = document.getElementById("profile-username").value.trim();
-  const email = document.getElementById("profile-email").value.trim();
-
-  if (!username) {
-    alert("Please enter a username.");
+  const newUsername = document.getElementById("edit-username").value.trim();
+  const newEmail = document.getElementById("edit-email").value.trim();
+  if (!newUsername || !newEmail) {
+    alert("Please fill in both fields.");
     return;
   }
-
-  userProfile.username = username;
-  userProfile.email = email;
+  if (!document.getElementById("edit-email").checkValidity()) {
+    alert("Please enter a valid email address.");
+    return;
+  }
+  userProfile.username = newUsername;
+  userProfile.email = newEmail;
   saveProfile();
-  toggleEdit();
+  document.getElementById("edit-username").disabled = true;
+  document.getElementById("edit-email").disabled = true;
+  document.getElementById("edit-button").textContent = "Edit profile";
+  editingProfile = false;
+  alert("Changes saved on this browser. This is not a shared login account yet.");
 }
 
 function toggleEdit() {
-  editingProfile = !editingProfile;
-  document.getElementById("profile-username").disabled = !editingProfile;
-  document.getElementById("profile-email").disabled = !editingProfile;
-  document.getElementById("edit-button").style.display = editingProfile ? "none" : "block";
-  document.getElementById("save-button").style.display = editingProfile ? "block" : "none";
+  const username = document.getElementById("edit-username");
+  const email = document.getElementById("edit-email");
+  const button = document.getElementById("edit-button");
+  if (!editingProfile) {
+    username.disabled = false;
+    email.disabled = false;
+    button.textContent = "Save Changes";
+    editingProfile = true;
+    username.focus();
+  } else {
+    saveChanges();
+  }
 }
 
 function showScreen(screenId) {
   document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
   document.getElementById(screenId).classList.add("active");
-  if (screenId === "account-page") updateProfileDisplay();
+  window.scrollTo(0, 0);
+  if (screenId === "home-page") loadPosts();
 }
 
-function toggleDropdown() {
-  document.getElementById("account-options").classList.toggle("show");
+function toggleDropdown(id) {
+  document.getElementById(id).classList.toggle("show");
 }
 
 async function selectAccount(type) {
@@ -299,84 +320,29 @@ async function selectAccount(type) {
     return;
   }
 
+  // Reporter and Publisher require a verified Google sign-in.
   if (!supabaseClient) {
     alert("The sign-in service is not ready. Refresh the page and try again.");
     return;
   }
 
-  const email = prompt("Enter your email address to sign in to SchoolFund:");
-  if (!email) return;
+  localStorage.setItem("schoolfund-pending-account-type", type);
+  document.getElementById("account-type-text").textContent = "Connecting to Google...";
 
-  const password = prompt("Enter your password. For a new account, choose a password you will remember:");
-  if (!password) return;
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.href,
+      queryParams: { prompt: "select_account" }
+    }
+  });
 
-  const createNewAccount = confirm(
-    "Press OK to CREATE a new account.\nPress Cancel to SIGN IN to an existing account."
-  );
-
-  document.getElementById("account-type-text").textContent = "Signing in...";
-  let result;
-
-  if (createNewAccount) {
-    result = await supabaseClient.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: { username: userProfile.username, account_type: type }
-      }
-    });
-  } else {
-    result = await supabaseClient.auth.signInWithPassword({
-      email: email.trim(),
-      password
-    });
-  }
-
-  if (result.error) {
+  if (error) {
     document.getElementById("account-type-text").textContent =
       localStorage.getItem("schoolfund-account-type") || "Choose account type";
-    alert("SchoolFund sign-in failed: " + result.error.message);
-    return;
-  }
-
-  localStorage.setItem("schoolfund-account-type", type);
-  localStorage.setItem("schoolfund-pending-account-type", type);
-
-  if (result.data.user && !result.data.session && createNewAccount) {
-    alert("Account created! Check your email for a confirmation link, then return here and sign in.");
-    document.getElementById("account-type-text").textContent = type + " (check email)";
-  } else {
-    document.getElementById("account-type-text").textContent = type;
-    if (result.data.user) {
-      userProfile.email = result.data.user.email || email.trim();
-      saveProfile();
-    }
-  }
-}
-
-function restoreAccountType() {
-  const savedType = localStorage.getItem("schoolfund-account-type");
-  if (savedType) {
-    document.getElementById("account-type-text").textContent = savedType;
-  }
-}
-
-async function handleAuthSession(session) {
-  if (!session || !session.user) return;
-
-  const pendingType = localStorage.getItem("schoolfund-pending-account-type");
-  if (pendingType) {
-    localStorage.setItem("schoolfund-account-type", pendingType);
-    document.getElementById("account-type-text").textContent = pendingType;
     localStorage.removeItem("schoolfund-pending-account-type");
+    alert("Google sign-in couldn't start: " + error.message);
   }
-
-  userProfile.email = session.user.email || userProfile.email;
-  const metadataUsername = session.user.user_metadata?.username;
-  if (metadataUsername && (!userProfile.username || userProfile.username === "someone")) {
-    userProfile.username = metadataUsername;
-  }
-  saveProfile();
 }
 
 function showTab(tab, button) {
@@ -441,7 +407,8 @@ function renderPosts() {
     meta.append(category, date);
     card.append(title, school, details, author, meta);
 
-    // Prototype only: username matching is not secure ownership verification.
+    // In this prototype, the local username is used to decide which
+    // posts display a Delete button. This is not secure authentication.
     if (post.username === userProfile.username) {
       const deleteButton = document.createElement("button");
       deleteButton.className = "delete-post-button";
@@ -543,7 +510,6 @@ async function submitPost(event) {
   if (data) {
     posts = [data, ...posts.filter(existing => existing.id !== data.id)];
   }
-
   document.getElementById("post-form").reset();
   currentTab = "all";
   document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active"));
@@ -568,17 +534,9 @@ function startRealtimeUpdates() {
     });
 }
 
-async function logout() {
-  if (supabaseClient) {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) {
-      alert("Could not sign out: " + error.message);
-      return;
-    }
-  }
-  localStorage.removeItem("schoolfund-pending-account-type");
+function logout() {
+  // This prototype has no real authentication system yet.
   showScreen("home-page");
-  alert("You have been signed out.");
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -594,10 +552,11 @@ window.addEventListener("DOMContentLoaded", async () => {
   restoreAccountType();
 
   const { data: { session } } = await supabaseClient.auth.getSession();
-  await handleAuthSession(session);
+  await handleGoogleSession(session);
 
   supabaseClient.auth.onAuthStateChange((_event, newSession) => {
-    window.setTimeout(() => handleAuthSession(newSession), 0);
+    // Defer UI updates so the auth callback does not block Supabase's event loop.
+    window.setTimeout(() => handleGoogleSession(newSession), 0);
   });
 
   await loadPosts();
