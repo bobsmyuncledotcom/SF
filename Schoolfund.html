@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolFund</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+:root{--background:#F5F5F2;--surface:#fff;--teal:#269EB2;--teal-dark:#187D90;--text:#26363B;--muted:#77878C;--border:#E0E7E9;--danger:#C94B4B}
+body{margin:0;background:var(--background);font-family:Inter,Arial,sans-serif;color:var(--text);overflow-x:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer;transition:.2s}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.header{min-height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 4vw;border-bottom:1px solid var(--border);box-shadow:0 2px 8px #0000000a;gap:20px}
+.logo-container{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo{display:block;width:48px;height:48px;object-fit:contain}
+.logo-text{font-size:24px;font-weight:700;color:var(--text);margin:0;white-space:nowrap;line-height:1}
+.logo-text span{color:var(--teal)}
+.header-right{display:flex;align-items:center;gap:20px}
+.header-link{background:transparent;border:0;color:var(--muted);font-size:15px}
+.header-link:hover{color:var(--teal-dark)}
+.username-header{font-size:14px}
+.profile-button{width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:#E8EFF0;position:relative}
+.profile-button:before{content:"";position:absolute;width:11px;height:11px;border:1.5px solid var(--teal-dark);border-radius:50%;top:7px;left:14px}
+.profile-button:after{content:"";position:absolute;width:22px;height:11px;border:1.5px solid var(--teal-dark);border-bottom:0;border-radius:18px 18px 0 0;bottom:6px;left:9px}
+.profile-button:hover{background:#D4E9EC;transform:scale(1.05)}
+.screen{display:none;min-height:calc(100vh - 76px);animation:slideIn .25s ease}
+.screen.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.page{padding:48px 6vw}
+.page-title{font-size:30px;margin:0 0 8px;font-weight:650}
+.page-subtitle{color:var(--muted);font-size:15px;margin:0 0 34px}
+.new-post{background:var(--teal);color:white;border:0;border-radius:8px;padding:13px 24px;font-size:15px;font-weight:600;box-shadow:0 3px 9px #269eb233}
+.new-post:hover{background:var(--teal-dark);transform:translateY(-2px)}
+.posts-section{margin-top:42px;width:min(850px,100%)}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--border)}
+.tab-button{padding:12px 22px;border:0;background:transparent;color:var(--muted);font-size:15px;font-weight:600;border-bottom:2px solid transparent}
+.tab-button.active{color:var(--teal-dark);border-bottom:2px solid var(--teal)}
+.posts-box{width:100%;min-height:300px;background:#fff;border:1px solid var(--border);border-radius:0 0 12px 12px;padding:22px}
+.empty-state{color:var(--muted);font-size:14px;margin:4px 0}
+.post-card{background:#F8FAFA;border:1px solid var(--border);border-radius:9px;padding:20px;margin-bottom:14px}
+.post-card h3{margin:0 0 8px;font-size:19px}
+.post-card p{font-size:14px;color:var(--muted);margin:8px 0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+.post-category{display:inline-block;color:var(--teal-dark);background:#E3F2F3;border-radius:30px;padding:5px 11px;font-size:12px}
+.post-date{font-size:12px;color:var(--muted)}
+.delete-post-button{border:1px solid #E7B8B8;background:#FFF4F4;color:#B43D3D;border-radius:7px;padding:7px 12px;font-size:12px;font-weight:600}
+.delete-post-button:hover{background:#FCE5E5}
+.delete-post-button:disabled{opacity:.6;cursor:wait}
+.status-message{font-size:14px;margin:14px 0 0;min-height:20px;color:var(--muted)}
+.status-message.error{color:var(--danger)}
+.new-post-page{padding:48px 5vw}
+.form-container{width:min(560px,100%);margin:0 auto}
+.back-button{background:transparent;border:0;color:var(--muted);font-size:14px;padding:0;margin-bottom:28px}
+.back-button:hover{color:var(--teal-dark)}
+.form-title{font-family:Georgia,serif;font-size:32px;font-weight:400;margin:0 0 10px;color:#202A2D}
+.form-description{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 30px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.form-group input,.form-group textarea,.form-group select{width:100%;background:#fff;border:1px solid #DDDCD5;border-radius:9px;padding:12px;font-size:14px;color:var(--text)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--teal);outline:none}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#A0A0A0}
+.form-group textarea{height:135px;resize:vertical;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-actions{display:flex;align-items:center;gap:14px;margin-top:22px}
+.submit-button{background:#174C40;color:white;border:0;border-radius:30px;padding:12px 22px;font-size:14px;font-weight:600}
+.submit-button:hover{background:#226B59;transform:translateY(-1px)}
+.submit-button:disabled{opacity:.6;cursor:wait;transform:none}
+.cancel-button{background:transparent;border:0;color:var(--muted);font-size:14px}
+.cancel-button:hover{color:var(--danger)}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.account-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:28px;box-shadow:0 3px 12px #00000008}
+.card-title{font-size:19px;font-weight:650;margin:0 0 22px}
+.dropdown{width:100%}
+.dropdown-heading{width:100%;min-height:48px;padding:12px 15px;border:1px solid var(--border);border-radius:8px;background:#F7FAFA;display:flex;align-items:center;justify-content:space-between;color:var(--text);font-size:15px;text-align:left}
+.dropdown-heading:hover{background:#EDF7F8}
+.arrow{color:var(--teal-dark);font-size:20px}
+.dropdown-options{display:none;margin-top:6px;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.dropdown-options.show{display:block}
+.dropdown-options button{display:block;width:100%;padding:13px 15px;border:0;border-bottom:1px solid var(--border);background:#fff;text-align:left;color:var(--text);font-size:14px}
+.dropdown-options button:hover{background:#EDF7F8}
+.small-note{font-size:11px;color:var(--muted)}
+.profile-card{display:flex;flex-direction:column;align-items:center}
+.profile-picture{width:110px;height:110px;border-radius:24px;background:#E3F0F1;display:flex;justify-content:center;align-items:center;margin-bottom:20px}
+.profile-symbol{width:50px;height:50px;position:relative}
+.profile-symbol:before{content:"";position:absolute;width:20px;height:20px;border:1.5px solid var(--teal-dark);border-radius:50%;top:1px;left:15px}
+.profile-symbol:after{content:"";position:absolute;width:42px;height:20px;border:1.5px solid var(--teal-dark);border-bottom:0;border-radius:35px 35px 0 0;bottom:0;left:4px}
+.profile-name{font-size:21px;font-weight:650;margin:0 0 6px}
+.profile-role{font-size:14px;color:var(--muted);margin:0 0 24px}
+.profile-info{width:100%}
+.info-label{font-size:13px;color:var(--muted);margin:15px 0 6px}
+.info-value{width:100%;padding:12px 14px;border:1px solid var(--border);background:#F8FAFA;border-radius:7px;font-size:14px;color:var(--text)}
+.editable-info{font-family:inherit}
+.editable-info:disabled{opacity:1;cursor:default}
+.editable-info:not(:disabled){background:#F0F9FA;border:1px solid var(--teal)}
+#edit-button{width:100%;margin-top:20px}
+.logout-button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:#FCEAEA;color:#C94B4B;font-size:15px;font-weight:600}
+.logout-button:hover{background:#F7D6D6}
+.security-card{margin-top:24px}
+@media(max-width:700px){
+ .header{min-height:64px;padding:9px 4vw;gap:8px}.logo{width:36px;height:36px}.logo-text{font-size:19px}
+ .header-right{gap:9px}.header-link{font-size:12px}.username-header{font-size:11px}.profile-button{width:34px;height:34px}
+ .profile-button:before{width:9px;height:9px;top:5px;left:11px}.profile-button:after{width:18px;height:9px;bottom:5px;left:7px}
+ .page,.new-post-page{padding:32px 5vw}.page-title{font-size:25px}.page-subtitle{font-size:13px}.posts-section{width:100%}
+ .new-post,.tab-button{font-size:13px;padding:11px 15px}.posts-box{min-height:220px;padding:14px}.post-card{padding:15px}.post-card h3{font-size:17px}.post-card p{font-size:13px}
+ .form-container{width:100%}.form-title{font-size:28px}.form-description{font-size:13px}.form-row{grid-template-columns:1fr;gap:0}
+ .account-grid{grid-template-columns:1fr;gap:16px}.account-card{padding:20px}.card-title{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="logo-container">
+    <img src="SF.png" alt="SchoolFund logo" class="logo" onerror="this.style.display='none'">
+    <h1 class="logo-text">School<span>Fund</span></h1>
+  </div>
+  <div class="header-right">
+    <button class="header-link" onclick="showScreen('home-page')">Issues</button>
+    <button class="header-link" onclick="showScreen('new-post-page')">+ Post an issue</button>
+    <span class="username-header" id="header-username">someone</span>
+    <button class="profile-button" aria-label="Account settings" onclick="showScreen('account-page')"></button>
+  </div>
+</header>
+
+<main id="home-page" class="screen active page">
+  <h2 class="page-title">Welcome to SchoolFund</h2>
+  <p class="page-subtitle">The place where you can change your school.</p>
+  <button class="new-post" onclick="showScreen('new-post-page')">+ Create a post</button>
+  <section class="posts-section">
+    <div class="tabs">
+      <button class="tab-button active" onclick="showTab('your',this)">Your posts</button>
+      <button class="tab-button" onclick="showTab('all',this)">All posts</button>
+    </div>
+    <div class="posts-box" id="posts-box">
+      <p class="empty-state">No posts yet. Be the first to share an issue!</p>
+    </div>
+    <p class="status-message" id="board-status" role="status"></p>
+  </section>
+</main>
+
+<main id="new-post-page" class="screen new-post-page">
+  <div class="form-container">
+    <button class="back-button" onclick="showScreen('home-page')">← Back to the board</button>
+    <h2 class="form-title">Put it on the board</h2>
+    <p class="form-description">Share a problem at your school so the community can see it and work toward a solution.</p>
+    <form id="post-form" onsubmit="submitPost(event)">
+      <div class="form-group">
+        <label for="school">School</label>
+        <input id="school" maxlength="120" placeholder="Northfield High School" required>
+      </div>
+      <div class="form-group">
+        <label for="problem">Problem</label>
+        <input id="problem" maxlength="180" placeholder="No locks on the third-floor bathrooms" required>
+      </div>
+      <div class="form-group">
+        <label for="details">Details</label>
+        <textarea id="details" maxlength="3000" placeholder="Describe the issue and how it affects students..." required></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="Facilities">Facilities</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Technology">Technology</option>
+            <option value="Education">Education</option>
+            <option value="Accessibility">Accessibility</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="author">Author (optional)</label>
+          <input id="author" maxlength="80" placeholder="Anonymous">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="submit-button" id="submit-button">Post the issue</button>
+        <button type="button" class="cancel-button" onclick="showScreen('home-page')">Cancel</button>
+      </div>
+      <p class="status-message" id="form-status" role="status"></p>
+    </form>
+  </div>
+</main>
+
+<main id="account-page" class="screen page">
+  <h2 class="page-title">Account settings</h2>
+  <p class="page-subtitle">Manage your SchoolFund profile.</p>
+  <div class="account-grid">
+    <section class="account-card">
+      <h3 class="card-title">Account type</h3>
+      <div class="dropdown">
+        <button class="dropdown-heading" onclick="toggleDropdown()" id="account-type-text">Choose account type <span class="arrow">⌄</span></button>
+        <div class="dropdown-options" id="account-options">
+          <button onclick="selectAccount('Donator')">Donator</button>
+          <button onclick="selectAccount('Reporter')">Reporter — create or sign in with email</button>
+          <button onclick="selectAccount('Publisher')">Publisher — create or sign in with email</button>
+        </div>
+      </div>
+      <p class="small-note">Reporter and Publisher accounts use Supabase email/password authentication.</p>
+      <button class="logout-button" onclick="logout()">Log out</button>
+    </section>
+    <section class="account-card profile-card">
+      <div class="profile-picture"><div class="profile-symbol"></div></div>
+      <h3 class="profile-name" id="profile-name">someone</h3>
+      <p class="profile-role" id="profile-role">SchoolFund member</p>
+      <div class="profile-info">
+        <p class="info-label">Username</p>
+        <input class="info-value editable-info" id="profile-username" value="someone" disabled>
+        <p class="info-label">Email</p>
+        <input class="info-value editable-info" id="profile-email" value="" disabled>
+      </div>
+      <button class="new-post" id="edit-button" onclick="toggleEdit()">Edit profile</button>
+      <button class="submit-button" id="save-button" onclick="saveChanges()" style="display:none;width:100%;margin-top:12px">Save changes</button>
+    </section>
+  </div>
+  <section class="account-card security-card">
+    <h3 class="card-title">Security</h3>
+    <p class="small-note">Your account uses Supabase email/password authentication. Use Supabase's password reset flow if you forget your password.</p>
+  </section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://sgctbcqtusnpoxauezdf.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3dOOZ3vf9pTmzRxzPxnL9Q_xizOpF6L";
+
+let supabaseClient = null;
+let posts = [];
+let currentTab = "your";
+let realtimeChannel = null;
+let editingProfile = false;
+
+let userProfile = {
+  username: localStorage.getItem("schoolfund-username") || "someone",
+  email: localStorage.getItem("schoolfund-email") || ""
+};
+
+function setMessage(id, text, isError = false) {
+  const element = document.getElementById(id);
+  element.textContent = text;
+  element.classList.toggle("error", isError);
+}
+
+function updateProfileDisplay() {
+  document.getElementById("header-username").textContent = userProfile.username;
+  document.getElementById("profile-name").textContent = userProfile.username;
+  document.getElementById("profile-username").value = userProfile.username;
+  document.getElementById("profile-email").value = userProfile.email;
+  document.getElementById("profile-role").textContent =
+    localStorage.getItem("schoolfund-account-type") || "SchoolFund member";
+}
+
+function saveProfile() {
+  localStorage.setItem("schoolfund-username", userProfile.username);
+  localStorage.setItem("schoolfund-email", userProfile.email);
+  updateProfileDisplay();
+  renderPosts();
+}
+
+function saveChanges() {
+  const username = document.getElementById("profile-username").value.trim();
+  const email = document.getElementById("profile-email").value.trim();
+
+  if (!username) {
+    alert("Please enter a username.");
+    return;
+  }
+
+  userProfile.username = username;
+  userProfile.email = email;
+  saveProfile();
+  toggleEdit();
+}
+
+function toggleEdit() {
+  editingProfile = !editingProfile;
+  document.getElementById("profile-username").disabled = !editingProfile;
+  document.getElementById("profile-email").disabled = !editingProfile;
+  document.getElementById("edit-button").style.display = editingProfile ? "none" : "block";
+  document.getElementById("save-button").style.display = editingProfile ? "block" : "none";
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+  document.getElementById(screenId).classList.add("active");
+  if (screenId === "account-page") updateProfileDisplay();
+}
+
+function toggleDropdown() {
+  document.getElementById("account-options").classList.toggle("show");
+}
+
+async function selectAccount(type) {
+  document.getElementById("account-options").classList.remove("show");
+
+  if (type === "Donator") {
+    document.getElementById("account-type-text").textContent = type;
+    localStorage.setItem("schoolfund-account-type", type);
+    return;
+  }
+
+  if (!supabaseClient) {
+    alert("The sign-in service is not ready. Refresh the page and try again.");
+    return;
+  }
+
+  const email = prompt("Enter your email address to sign in to SchoolFund:");
+  if (!email) return;
+
+  const password = prompt("Enter your password. For a new account, choose a password you will remember:");
+  if (!password) return;
+
+  const createNewAccount = confirm(
+    "Press OK to CREATE a new account.\nPress Cancel to SIGN IN to an existing account."
+  );
+
+  document.getElementById("account-type-text").textContent = "Signing in...";
+  let result;
+
+  if (createNewAccount) {
+    result = await supabaseClient.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { username: userProfile.username, account_type: type }
+      }
+    });
+  } else {
+    result = await supabaseClient.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+  }
+
+  if (result.error) {
+    document.getElementById("account-type-text").textContent =
+      localStorage.getItem("schoolfund-account-type") || "Choose account type";
+    alert("SchoolFund sign-in failed: " + result.error.message);
+    return;
+  }
+
+  localStorage.setItem("schoolfund-account-type", type);
+  localStorage.setItem("schoolfund-pending-account-type", type);
+
+  if (result.data.user && !result.data.session && createNewAccount) {
+    alert("Account created! Check your email for a confirmation link, then return here and sign in.");
+    document.getElementById("account-type-text").textContent = type + " (check email)";
+  } else {
+    document.getElementById("account-type-text").textContent = type;
+    if (result.data.user) {
+      userProfile.email = result.data.user.email || email.trim();
+      saveProfile();
+    }
+  }
+}
+
+function restoreAccountType() {
+  const savedType = localStorage.getItem("schoolfund-account-type");
+  if (savedType) {
+    document.getElementById("account-type-text").textContent = savedType;
+  }
+}
+
+async function handleAuthSession(session) {
+  if (!session || !session.user) return;
+
+  const pendingType = localStorage.getItem("schoolfund-pending-account-type");
+  if (pendingType) {
+    localStorage.setItem("schoolfund-account-type", pendingType);
+    document.getElementById("account-type-text").textContent = pendingType;
+    localStorage.removeItem("schoolfund-pending-account-type");
+  }
+
+  userProfile.email = session.user.email || userProfile.email;
+  const metadataUsername = session.user.user_metadata?.username;
+  if (metadataUsername && (!userProfile.username || userProfile.username === "someone")) {
+    userProfile.username = metadataUsername;
+  }
+  saveProfile();
+}
+
+function showTab(tab, button) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active"));
+  button.classList.add("active");
+  renderPosts();
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString();
+}
+
+function renderPosts() {
+  const box = document.getElementById("posts-box");
+  const visiblePosts = currentTab === "your"
+    ? posts.filter(post => post.username === userProfile.username)
+    : posts;
+
+  box.replaceChildren();
+
+  if (visiblePosts.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = currentTab === "your"
+      ? "No posts from this username yet. Try “All posts” to see the community board."
+      : "No posts yet. Be the first to share an issue!";
+    box.appendChild(empty);
+    return;
+  }
+
+  visiblePosts.forEach(post => {
+    const card = document.createElement("article");
+    card.className = "post-card";
+
+    const title = document.createElement("h3");
+    title.textContent = post.problem || "Untitled issue";
+
+    const school = document.createElement("p");
+    school.textContent = post.school || "";
+
+    const details = document.createElement("p");
+    details.textContent = post.details || "";
+
+    const author = document.createElement("p");
+    author.textContent = "Posted by: " + (post.author || "Anonymous");
+
+    const meta = document.createElement("div");
+    meta.className = "post-meta";
+
+    const category = document.createElement("span");
+    category.className = "post-category";
+    category.textContent = post.category || "Other";
+
+    const date = document.createElement("span");
+    date.className = "post-date";
+    date.textContent = formatDate(post.created_at);
+
+    meta.append(category, date);
+    card.append(title, school, details, author, meta);
+
+    // Prototype only: username matching is not secure ownership verification.
+    if (post.username === userProfile.username) {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-post-button";
+      deleteButton.type = "button";
+      deleteButton.textContent = "Delete";
+      deleteButton.addEventListener("click", () => deletePost(post.id, deleteButton));
+      card.appendChild(deleteButton);
+    }
+
+    box.appendChild(card);
+  });
+}
+
+async function loadPosts() {
+  if (!supabaseClient) return;
+  setMessage("board-status", "Loading posts...");
+  const { data, error } = await supabaseClient
+    .from("issues")
+    .select("id, school, problem, details, category, author, username, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Could not load SchoolFund posts:", error);
+    setMessage("board-status", "Couldn't load posts from the database: " + error.message, true);
+    return;
+  }
+
+  posts = data || [];
+  renderPosts();
+  setMessage("board-status", "Posts are synced with the SchoolFund database.");
+}
+
+async function deletePost(postId, button) {
+  if (!supabaseClient) {
+    setMessage("board-status", "The database connection is not ready. Refresh the page and try again.", true);
+    return;
+  }
+
+  const confirmed = window.confirm("Are you sure you want to delete this post? This cannot be undone.");
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  const { error } = await supabaseClient
+    .from("issues")
+    .delete()
+    .eq("id", postId);
+
+  if (error) {
+    console.error("Could not delete SchoolFund post:", error);
+    button.disabled = false;
+    button.textContent = "Delete";
+    setMessage("board-status", "Couldn't delete the post: " + error.message, true);
+    return;
+  }
+
+  posts = posts.filter(post => post.id !== postId);
+  renderPosts();
+  setMessage("board-status", "Post deleted.");
+}
+
+async function submitPost(event) {
+  event.preventDefault();
+  if (!supabaseClient) {
+    setMessage("form-status", "The database connection is not ready. Refresh the page and try again.", true);
+    return;
+  }
+
+  const button = document.getElementById("submit-button");
+  const post = {
+    school: document.getElementById("school").value.trim(),
+    problem: document.getElementById("problem").value.trim(),
+    details: document.getElementById("details").value.trim(),
+    category: document.getElementById("category").value,
+    author: document.getElementById("author").value.trim() || "Anonymous",
+    username: userProfile.username || "someone"
+  };
+
+  button.disabled = true;
+  button.textContent = "Posting...";
+  setMessage("form-status", "Saving your post...");
+
+  const { data, error } = await supabaseClient
+    .from("issues")
+    .insert([post])
+    .select("id, school, problem, details, category, author, username, created_at")
+    .single();
+
+  button.disabled = false;
+  button.textContent = "Post the issue";
+
+  if (error) {
+    console.error("Could not save SchoolFund post:", error);
+    setMessage("form-status", "Your post was not saved: " + error.message, true);
+    return;
+  }
+
+  if (data) {
+    posts = [data, ...posts.filter(existing => existing.id !== data.id)];
+  }
+
+  document.getElementById("post-form").reset();
+  currentTab = "all";
+  document.querySelectorAll(".tab-button").forEach(btn => btn.classList.remove("active"));
+  document.querySelectorAll(".tab-button")[1].classList.add("active");
+  renderPosts();
+  setMessage("board-status", "Your post was saved successfully.");
+  showScreen("home-page");
+}
+
+function startRealtimeUpdates() {
+  if (!supabaseClient || realtimeChannel) return;
+  realtimeChannel = supabaseClient
+    .channel("schoolfund-issues-live")
+    .on("postgres_changes",
+      { event: "*", schema: "public", table: "issues" },
+      () => loadPosts()
+    )
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR") {
+        console.warn("SchoolFund realtime updates could not connect. Manual refresh still loads posts.");
+      }
+    });
+}
+
+async function logout() {
+  if (supabaseClient) {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+      alert("Could not sign out: " + error.message);
+      return;
+    }
+  }
+  localStorage.removeItem("schoolfund-pending-account-type");
+  showScreen("home-page");
+  alert("You have been signed out.");
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  updateProfileDisplay();
+
+  if (!window.supabase || !window.supabase.createClient) {
+    setMessage("board-status", "Supabase library failed to load. Check your internet connection and refresh.", true);
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  restoreAccountType();
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  await handleAuthSession(session);
+
+  supabaseClient.auth.onAuthStateChange((_event, newSession) => {
+    window.setTimeout(() => handleAuthSession(newSession), 0);
+  });
+
+  await loadPosts();
+  startRealtimeUpdates();
+});
+</script>
+</body>
+</html>
